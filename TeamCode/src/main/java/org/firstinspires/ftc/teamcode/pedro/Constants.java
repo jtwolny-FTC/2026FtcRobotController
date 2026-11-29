@@ -94,7 +94,7 @@ public class Constants {
                 c.maxBrakingPower.set(0.2);
 
                 c.maxVelocityConstraint.set(20.0); // inches/second
-                c.maxAccelerationConstraint.set(20.0); // inches/second^2
+                c.maxAccelerationConstraint.set(30.0); // inches/second^2
                 c.maxDecelerationConstraint.set(50.0); // inches/second^2
                 // sets speed the robot has to coast down to be at zero
                 c.coastDownToVelocity.set(0.0);
