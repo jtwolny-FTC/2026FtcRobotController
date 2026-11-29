@@ -87,7 +87,7 @@ public class Constants {
                 c.naturalStrafeDeceleration.set(75.97391150926322);
 
                 // Higher value brakes less, lower value brakes more    
-                c.brakeAggression.set(0.6);
+                c.brakeAggression.set(1.0);
                 
                 // how much power is used to stop the robot
                 // Higher the value is quicker stopping
