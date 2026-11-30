@@ -63,15 +63,17 @@ public class RobotCentricTeleOp extends NextFTCOpMode {
         telemetry.addData("IntakeServo", intakeSystem != null);
         telemetry.addData("Shooter", shootingSystem != null);
         telemetry.update();
+
+        private static final double DRIVE_SPEED = 0.80;
         
         Command driverControlled = new MecanumDriverControlled(
                 frontLeftMotor,
                 frontRightMotor,
                 backLeftMotor,
                 backRightMotor,
-                Gamepads.gamepad1().leftStickY().negate(),
-                Gamepads.gamepad1().leftStickX(),
-                Gamepads.gamepad1().rightStickX()
+                Gamepads.gamepad1().leftStickY().map(value -> value * -DRIVE_SPEED),
+                Gamepads.gamepad1().leftStickX().map(value -> value * DRIVE_SPEED),
+                Gamepads.gamepad1().rightStickX().map(value -> value * DRIVE_SPEED)
         );
 
         driverControlled.schedule();
