@@ -93,11 +93,11 @@ public class Constants {
                 // Higher the value is quicker stopping
                 c.maxBrakingPower.set(0.2);
 
-                c.maxVelocityConstraint.set(20.0); // inches/second
-                c.maxAccelerationConstraint.set(30.0); // inches/second^2
-                c.maxDecelerationConstraint.set(50.0); // inches/second^2
+                c.maxVelocityConstraint.set(40.0); // inches/second
+                //c.maxAccelerationConstraint.set(60.0); // inches/second^2
+                //c.maxDecelerationConstraint.set(50.0); // inches/second^2
                 // sets speed the robot has to coast down to be at zero
-                c.coastDownToVelocity.set(0.0);
+               // c.coastDownToVelocity.set(0.0);
                 
                 /** defines how close the robot's progress along the Bezier curve
                 *  must be to 1 before the path segment is considered parametrically complete

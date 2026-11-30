@@ -60,9 +60,9 @@ private Command autoRoutine() {
     return sequential(
             instant(() -> shootingSystem.start()),
             follow(follower, shootingPath()),
-            waitMs(10000),
+            waitMs(12000),
             instant(() -> ballLoadingServo.startAutoFeed()),
-            waitMs(5000),
+            waitMs(6500),
             instant(() -> ballLoadingServo.stop()),
             instant(() -> shootingSystem.stop()),
             follow(follower, parkPath())       
