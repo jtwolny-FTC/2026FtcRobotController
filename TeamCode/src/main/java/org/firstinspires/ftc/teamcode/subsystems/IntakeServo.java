@@ -21,18 +21,24 @@ public class IntakeServo implements Subsystem {
             new ServoEx("rightIntakeServo");
 
     /*
-     * Intake servo positions.
+     * CALIBRATED SERVO POSITIONS
      *
-     * goBILDA servo has approximately 300 degrees of total travel.
-     *
-     * 0.00 -> starting/retracted position
-     * 0.60 -> approximately 180 degrees from starting position
+     * These values can be adjusted independently
+     * to compensate for differences between the
+     * LH and RH servos and mechanical linkage.
      */
-    private static final double RETRACT_POSITION = 0.00;
-    private static final double ADVANCE_POSITION = 0.70;
 
-    // Tracks the commanded LEFT servo position
-    private double currentPosition = RETRACT_POSITION;
+    // LEFT HAND SERVO
+    private static final double LH_RETRACT_POSITION = 0.00;
+    private static final double LH_ADVANCE_POSITION = 0.70;
+
+    // RIGHT HAND SERVO
+    private static final double RH_RETRACT_POSITION = 1.00;
+    private static final double RH_ADVANCE_POSITION = 0.30;
+
+    // Track commanded positions for telemetry
+    private double currentLeftPosition = LH_RETRACT_POSITION;
+    private double currentRightPosition = RH_RETRACT_POSITION;
 
     private IntakeServo(Telemetry telemetry) {
 
@@ -68,42 +74,44 @@ public class IntakeServo implements Subsystem {
     }
 
     /**
-     * Sets both intake servos.
-     *
-     * The servos are mechanically mirrored.
-     *
-     * Left Servo  = requested position
-     * Right Servo = 1.0 - requested position
+     * Set LH and RH servo positions independently.
      */
-    private void setIntakePosition(double position) {
+    private void setIntakePosition(
+            double leftPosition,
+            double rightPosition) {
 
-        // Clamp position to valid servo range
-        position = Math.max(
-                0.0,
-                Math.min(1.0, position));
+        // Clamp LH position to valid servo range
+        leftPosition =
+                Math.max(
+                        0.0,
+                        Math.min(1.0, leftPosition));
 
-        currentPosition = position;
+        // Clamp RH position to valid servo range
+        rightPosition =
+                Math.max(
+                        0.0,
+                        Math.min(1.0, rightPosition));
 
-        // Left servo
-        leftIntakeServo.setPosition(position);
+        currentLeftPosition = leftPosition;
+        currentRightPosition = rightPosition;
 
-        // Right servo moves in the opposite direction
-        rightIntakeServo.setPosition(1.0 - position);
+        leftIntakeServo.setPosition(leftPosition);
+        rightIntakeServo.setPosition(rightPosition);
     }
 
     /**
-     * Advance the intake approximately 180 degrees.
+     * Advance both intake servos.
      *
-     * Can be called directly from Pedro IVY autonomous.
+     * Can be called directly from Pedro IVY autonomous:
      *
-     * Left Servo:  0.00 -> 0.60
-     * Right Servo: 1.00 -> 0.40
+     * instant(() -> intakeServo.advance())
      */
     public void advance() {
 
-        setIntakePosition(ADVANCE_POSITION);
+        setIntakePosition(
+                LH_ADVANCE_POSITION,
+                RH_ADVANCE_POSITION);
     }
-
     /**
      * Retract the intake approximately 180 degrees.
      *
@@ -112,9 +120,19 @@ public class IntakeServo implements Subsystem {
      * Left Servo:  0.60 -> 0.00
      * Right Servo: 0.40 -> 1.00
      */
+    
+    /**
+     * Retract both intake servos.
+     *
+     * Can be called directly from Pedro IVY autonomous:
+     *
+     * instant(() -> intakeServo.retract())
+     */
     public void retract() {
 
-        setIntakePosition(RETRACT_POSITION);
+        setIntakePosition(
+                LH_RETRACT_POSITION,
+                RH_RETRACT_POSITION);
     }
 
     /**
@@ -139,32 +157,43 @@ public class IntakeServo implements Subsystem {
     @Override
     public void periodic() {
 
-        double rightPosition =
-                1.0 - currentPosition;
-
         telemetry.addData(
                 "<===== Intake Servo =====>",
                 "");
 
         telemetry.addData(
-                "Left Position",
+                "LH Posn",
                 "%.2f",
-                currentPosition);
+                currentLeftPosition);
 
         telemetry.addData(
-                "Right Position",
+                "RH Posn",
                 "%.2f",
-                rightPosition);
+                currentRightPosition);
+
+        boolean advanced =
+                Math.abs(
+                        currentLeftPosition
+                                - LH_ADVANCE_POSITION) < 0.01
+                &&
+                Math.abs(
+                        currentRightPosition
+                                - RH_ADVANCE_POSITION) < 0.01;
+
+        boolean retracted =
+                Math.abs(
+                        currentLeftPosition
+                                - LH_RETRACT_POSITION) < 0.01
+                &&
+                Math.abs(
+                        currentRightPosition
+                                - RH_RETRACT_POSITION) < 0.01;
 
         telemetry.addData(
                 "State",
-                Math.abs(
-                        currentPosition
-                                - ADVANCE_POSITION) < 0.01
+                advanced
                         ? "ADVD"
-                        : Math.abs(
-                                currentPosition
-                                        - RETRACT_POSITION) < 0.01
+                        : retracted
                         ? "RETD"
                         : "MID");
     }
